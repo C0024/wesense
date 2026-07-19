@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>WeSense — SmartHome Dashboard</title>
+<style>
+        :root {
+            --bg: #000000;
+            --card-bg: #0d0d0d;
+            --card-border: #1f1f1f;
+            --graph-bg: #050505;
+            --graph-border: #3a3a3a;
+            --text: #ffffff;
+            --text-muted: #9b9b9b;
+            --text-faint: #888888;
+            --track: #353535;
+            --btn-bg: #141414;
+            --btn-border: #333333;
+            --btn-hover-bg: #202020;
+            --btn-hover-border: #555555;
+            --temp-color: #22c55e;
+            --hum-color: #41C8FF;
+            --on-color: #22c55e;
+            --off-color: #ef4444;
+        }
+
+        html[data-theme="light"] {
+            --bg: #f4f4f2;
+            --card-bg: #ffffff;
+            --card-border: #e4e4e0;
+            --graph-bg: #ffffff;
+            --graph-border: #dedede;
+            --text: #1a1a1a;
+            --text-muted: #6b6b6b;
+            --text-faint: #8a8a8a;
+            --track: #e6e6e6;
+            --btn-bg: #f0f0ee;
+            --btn-border: #d8d8d4;
+            --btn-hover-bg: #e6e6e2;
+            --btn-hover-border: #bdbdb8;
+            --temp-color: #6b9e2e;
+            --hum-color: #2591c9;
+            --on-color: #16a34a;
+            --off-color: #dc2626;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 30px 30px 60px;
+            transition: background .3s ease, color .3s ease;
+            overflow-x: hidden;
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            min-width: 0;
+        }
+
+        .container,
+        .card,
+        .chart-container,
+        .controllers,
+        .sensors {
+            min-width: 0;
+        }
+
+        /* ---------------- Brand bar ---------------- */
+        .brandbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 4px 4px 8px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-mark {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            border: 1px solid var(--card-border);
+            background: var(--btn-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .brand-logo {
+            width: 22px;
+            height: 22px;
+            filter: invert(100%);
+            transition: filter .3s ease;
+        }
+
+        .brand-text h1 {
+            font-size: 22px;
+            font-weight: 600;
+            letter-spacing: .3px;
+            line-height: 1.15;
+        }
+
+        .brand-text span {
+            font-size: 13px;
+            color: var(--text-muted);
+            letter-spacing: .2px;
+        }
+
+        .brandbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            border: 1px solid var(--card-border);
+            background: var(--btn-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+            color: var(--text);
+            touch-action: manipulation;
+        }
+
+        .icon-btn:hover { border-color: var(--btn-hover-border); }
+
+        .theme-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid var(--btn-border);
+            background: var(--btn-bg);
+            border-radius: 999px;
+            padding: 6px;
+            cursor: pointer;
+            touch-action: manipulation;
+            flex-shrink: 0;
+        }
+
+        .theme-toggle .knob {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 7px;
+            transition: transform .25s ease;
+        }
+
+       
+
+        .theme-toggle span.tt-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            padding-right: 6px;
+            user-select: none;
+        }
+
+        button:focus-visible,
+        .controller-item:focus-visible,
+        .theme-toggle:focus-visible,
+        .icon-btn:focus-visible {
+            outline: 2px solid var(--hum-color);
+            outline-offset: 2px;
+        }
+
+        /* ---------------- Layout ---------------- */
+        .container {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-areas: "controllers sensors";
+            gap: 24px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 28px;
+            transition: background .3s ease, border-color .3s ease;
+        }
+
+        .card.graph {
+            background: var(--graph-bg);
+            border: 1px solid var(--graph-border);
+            border-radius: 14px;
+            padding: 18px;
+        }
+
+        .controllers { grid-area: controllers; }
+        .sensors { grid-area: sensors; }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 360px;
+        }
+
+        .chart-container canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+
+        .icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            border: 1px solid var(--card-border);
+            background: var(--btn-bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .icon img {
+            width: 22px;
+            height: 22px;
+            filter: invert(1);
+        }
+
+        html[data-theme="light"] .icon img {
+            filter: invert(0.15);
+        }
+
+        .header h2 {
+            font-size: 22px;
+            font-weight: 400;
+            letter-spacing: .5px;
+        }
+
+        /* ---------------- Controllers (toggle buttons) ---------------- */
+        .controller-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .controller-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 8px;
+            border-radius: 14px;
+            cursor: pointer;
+            user-select: none;
+            touch-action: manipulation;
+            text-align: center;
+            background: color-mix(in srgb, var(--off-color) 14%, var(--card-bg));
+            border: 1px solid color-mix(in srgb, var(--off-color) 38%, white 62%);
+            box-shadow: 0 3px 10px color-mix(in srgb, var(--off-color) 14%, transparent);
+            transition: background .25s ease, border-color .25s ease, box-shadow .25s ease, transform .15s ease;
+        }
+
+        .controller-item.is-on {
+            background: color-mix(in srgb, var(--on-color) 14%, var(--card-bg));
+            border-color: color-mix(in srgb, var(--on-color) 38%, white 62%);
+            box-shadow: 0 3px 10px color-mix(in srgb, var(--on-color) 18%, transparent);
+        }
+
+        .controller-item:hover { transform: translateY(-1px); }
+        .controller-item:active { transform: scale(.97); }
+
+        .controller-item.is-pending {
+            opacity: .65;
+            cursor: wait;
+            transform: none;
+        }
+
+        .controller-item .c-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            border: 1px solid color-mix(in srgb, var(--off-color) 55%, white 45%);
+            background: var(--off-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background .25s ease, border-color .25s ease;
+        }
+
+        .controller-item.is-on .c-icon {
+            background: var(--on-color);
+            border-color: color-mix(in srgb, var(--on-color) 55%, white 45%);
+        }
+
+        .controller-item .c-icon img {
+            width: 15px;
+            height: 15px;
+            filter: invert(100%) brightness(2);
+        }
+
+        .controller-info {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .controller-info .c-name {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text);
+            letter-spacing: .1px;
+        }
+
+        .controller-info .c-state {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .5px;
+            color: var(--off-color);
+        }
+
+        .controller-item.is-on .c-state { color: var(--on-color); }
+
+        /* ---------------- Gauges ---------------- */
+        .gauge-wrapper {
+            display: flex;
+            justify-content: space-evenly;
+            align-items: center;
+            gap: 35px;
+            flex-wrap: wrap;
+        }
+
+        .gauge { text-align: center; }
+
+        .svgGauge {
+            width: 220px;
+            height: 220px;
+            position: relative;
+            margin: auto;
+        }
+
+        svg {
+            width: 220px;
+            height: 220px;
+            transform: rotate(135deg);
+        }
+
+        .track {
+            fill: none;
+            stroke: var(--track);
+            stroke-width: 12;
+            stroke-linecap: round;
+            stroke-dasharray: 377;
+            stroke-dashoffset: 94;
+        }
+
+        .progress {
+            fill: none;
+            stroke-width: 12;
+            stroke-linecap: round;
+            stroke-dasharray: 377;
+            stroke-dashoffset: 377;
+            transition: .7s ease;
+        }
+
+        .tempProgress { stroke: var(--temp-color); }
+        .humProgress { stroke: var(--hum-color); }
+
+        .center {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .center h1 { font-size: 42px; font-weight: 300; }
+        .center span { color: var(--text-muted); font-size: 22px; }
+
+        .scale {
+            width: 180px;
+            display: flex;
+            justify-content: space-between;
+            margin: auto;
+            margin-top: -15px;
+            color: var(--text-faint);
+            font-size: 17px;
+        }
+
+        .label {
+            margin-top: 16px;
+            font-size: 16px;
+            font-weight: 400;
+            color: var(--text-muted);
+            letter-spacing: .4px;
+        }
+
+        /* ---------------- Settings modal ---------------- */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 1000;
+        }
+
+        .modal-overlay.open { display: flex; }
+
+        .modal-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 24px;
+            width: 100%;
+            max-width: 360px;
+            color: var(--text);
+        }
+
+        .modal-card h2 { margin: 0 0 4px; font-size: 16px; }
+
+        .modal-card p.sub {
+            margin: 0 0 18px;
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .modal-card label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-muted);
+            margin: 0 0 6px;
+        }
+
+        .modal-card input[type=text] {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--btn-border);
+            background: var(--bg);
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        .modal-status {
+            margin-top: 12px;
+            font-size: 12.5px;
+            line-height: 1.5;
+            min-height: 16px;
+        }
+
+        .modal-status.error { color: #ff6b6b; }
+        .modal-status.ok { color: #5cd68a; }
+        .modal-status.checking { color: var(--text-muted); }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .modal-actions button {
+            flex: 1;
+            padding: 11px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .modal-actions .primary { background: var(--hum-color); color: #00131b; }
+
+        .modal-actions .secondary {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--btn-border);
+        }
+
+        .modal-actions button:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        /* ---------------- Responsive ---------------- */
+        @media (max-width: 900px) {
+            .container {
+                grid-template-columns: 1fr;
+                grid-template-areas: "controllers" "sensors";
+            }
+        }
+
+        @media (max-width: 640px) {
+            body { padding: 16px 14px 40px; }
+            .main-container { gap: 16px; }
+            .brandbar { padding: 0 2px 4px; }
+            .brand-mark { width: 38px; height: 38px; }
+            .brand-logo { width: 18px; height: 18px; }
+            .brand-text h1 { font-size: 18px; }
+            .brand-text span { font-size: 11.5px; }
+            .theme-toggle .tt-label { display: none; }
+            .card { padding: 18px; border-radius: 16px; }
+            .card.graph { padding: 12px; }
+            .header { margin-bottom: 18px; gap: 10px; }
+            .header h2 { font-size: 17px; }
+            .icon { width: 38px; height: 38px; border-radius: 11px; }
+            .icon img { width: 18px; height: 18px; }
+            .controller-list { gap: 8px; }
+            .controller-item { padding: 11px 6px; gap: 6px; border-radius: 12px; }
+            .controller-item .c-icon { width: 26px; height: 26px; border-radius: 8px; }
+            .controller-item .c-icon img { width: 13px; height: 13px; }
+            .controller-info .c-name { font-size: 11px; }
+            .controller-info .c-state { font-size: 9px; }
+            .chart-container { height: 280px; }
+            .gauge-wrapper { gap: 18px; }
+            .svgGauge, svg { width: 150px; height: 150px; }
+            .track, .progress { stroke-width: 10; }
+            .center h1 { font-size: 28px; }
+            .center span { font-size: 15px; }
+            .scale { width: 122px; font-size: 13px; margin-top: -10px; }
+            .label { margin-top: 10px; font-size: 13px; }
+        }
+
+        @media (max-width: 380px) {
+            .gauge-wrapper { gap: 10px; }
+            .svgGauge, svg { width: 130px; height: 130px; }
+        }
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <div class="main-container">
+
+        <!-- Brand bar -->
+        <div class="brandbar">
+            <div class="brand">
+                <div class="brand-mark">
+                    <img id="brand-logo" class="brand-logo" src="./public/icons/temperature-control.png" alt="">
+                </div>
+                <div class="brand-text">
+                    <h1>WeSense</h1>
+                    <span>SmartHome Dashboard</span>
+                </div>
+            </div>
+
+            <div class="brandbar-actions">
+                <button class="icon img" id="settingsBtn" onclick="openDeviceSettings()" aria-label="Device settings" title="Device settings"><img src="./public/icons/setting.png" alt=""></button>
+
+                <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()"
+                    aria-label="Toggle light and dark mode">
+                   
+                    <img class="knob" id="themeKnob" src="./public/icons/sleep-mode.png" alt="">
+                </button>
+            </div>
+        </div>
+
+        <!-- Graph Card -->
+        <div class="card graph">
+            <div class="header">
+                <div class="icon"><img src="./public/icons/chart.png" alt=""></div>
+                <h2>Temperature and Humidity</h2>
+            </div>
+            <div class="chart-container">
+                <canvas id="tempChart"></canvas>
+            </div>
+        </div>
+
+        <div class="container">
+
+            <!-- CONTROLLERS CARD -->
+            <div class="card controllers">
+                <div class="header">
+                    <div class="icon"><img src="./public/icons/home.png" alt=""></div>
+                    <h2>Controllers</h2>
+                </div>
+                <div id="controllerList" class="controller-list"></div>
+            </div>
+
+            <!-- SENSOR CARD -->
+            <div class="card sensors">
+                <div class="header">
+                    <div class="icon"><img src="./public/icons/temperature.png" alt=""></div>
+                    <h2>Environment</h2>
+                </div>
+
+                <div class="gauge-wrapper">
+                    <div class="gauge">
+                        <div class="svgGauge">
+                            <svg viewBox="0 0 220 220">
+                                <circle class="track" cx="110" cy="110" r="80"></circle>
+                                <circle id="tempProgress" class="progress tempProgress" cx="110" cy="110" r="80"></circle>
+                            </svg>
+                            <div class="center">
+                                <h1 id="temp">--</h1>
+                                <span>°C</span>
+                            </div>
+                        </div>
+                        <div class="scale"><span>0</span><span>50</span></div>
+                        <div class="label">Temperature</div>
+                    </div>
+
+                    <div class="gauge">
+                        <div class="svgGauge">
+                            <svg viewBox="0 0 220 220">
+                                <circle class="track" cx="110" cy="110" r="80"></circle>
+                                <circle id="humProgress" class="progress humProgress" cx="110" cy="110" r="80"></circle>
+                            </svg>
+                            <div class="center">
+                                <h1 id="hum">--</h1>
+                                <span>%</span>
+                            </div>
+                        </div>
+                        <div class="scale"><span>0</span><span>100</span></div>
+                        <div class="label">Humidity</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Device settings modal -->
+    <div class="modal-overlay" id="deviceModalOverlay">
+        <div class="modal-card">
+            <h2>Device settings</h2>
+            <p class="sub">Currently connected to <strong id="currentIpLabel">--</strong>. Enter a new IP if your
+                ESP's address changed.</p>
+
+            <label for="newEspIp">Device IP</label>
+            <input type="text" id="newEspIp" placeholder="192.168.1.42" autocomplete="off" inputmode="decimal">
+
+            <div class="modal-status" id="modalStatus"></div>
+
+            <div class="modal-actions">
+                <button class="secondary" type="button" onclick="closeDeviceSettings()">Cancel</button>
+                <button class="primary" type="button" id="saveIpBtn" onclick="saveNewIp()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = "wesense_esp_ip";
+        const FETCH_TIMEOUT_MS = 4000;
+
+        window.ESP_BASE_URL = null;
+
+        function getEspIp() {
+            return localStorage.getItem(STORAGE_KEY);
+        }
+
+        // Every device request goes through this so the base URL only
+        // ever has to be read from window.ESP_BASE_URL in one place.
+        function apiUrl(path) {
+            return `${window.ESP_BASE_URL}${path}`;
+        }
+
+        // FIX: this used to ignore the `ip` argument entirely and just
+        // fetch('/') relative to whatever page happened to be loaded,
+        // which meant a saved-but-wrong IP would still "pass" as long as
+        // the current page loaded at all. Now it actually asks the device
+        // at that specific address to prove itself via /verify.
+        async function checkDeviceReachable(ip) {
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+            try {
+                const res = await fetch(`http://${ip}/verify`, { signal: controller.signal });
+                clearTimeout(timeout);
+                if (!res.ok) return false;
+                const data = await res.json().catch(() => null);
+                return !!(data && data.device === "WeSense");
+            } catch (err) {
+                clearTimeout(timeout);
+                return false;
+            }
+        }
+
+        function goToIndex() {
+            window.location.href = "index.html";
+        }
+
+        // FIX (new): if this page is being served BY the ESP itself, its
+        // own hostname already is the device address — no need to bounce
+        // through localStorage or the connect page at all.
+        function detectSelfHostedIp() {
+            const selfHosted = window.location.protocol.startsWith("http") &&
+                window.location.hostname &&
+                window.location.hostname !== "localhost";
+            return selfHosted ? window.location.hostname : null;
+        }
+
+        async function guardConnection() {
+            const ip = detectSelfHostedIp() || getEspIp();
+            if (!ip) {
+                goToIndex();
+                return;
+            }
+
+            const reachable = await checkDeviceReachable(ip);
+            if (!reachable) {
+                goToIndex();
+                return;
+            }
+
+            localStorage.setItem(STORAGE_KEY, ip);
+            window.ESP_BASE_URL = `http://${ip}`;
+            const label = document.getElementById("currentIpLabel");
+            if (label) label.textContent = ip;
+
+            document.dispatchEvent(new CustomEvent("wesense:ready", { detail: { baseUrl: window.ESP_BASE_URL } }));
+        }
+
+        guardConnection();
+
+        function waitForBaseUrl() {
+            return new Promise((resolve) => {
+                if (window.ESP_BASE_URL) {
+                    resolve(window.ESP_BASE_URL);
+                    return;
+                }
+                document.addEventListener("wesense:ready", (e) => resolve(e.detail.baseUrl), { once: true });
+            });
+        }
+
+        // ---------------- Device settings modal ----------------
+
+        const IPV4_REGEX = /^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/;
+
+        function openDeviceSettings() {
+            document.getElementById("newEspIp").value = getEspIp() || "";
+            document.getElementById("modalStatus").textContent = "";
+            document.getElementById("modalStatus").className = "modal-status";
+            document.getElementById("deviceModalOverlay").classList.add("open");
+        }
+
+        function closeDeviceSettings() {
+            document.getElementById("deviceModalOverlay").classList.remove("open");
+        }
+
+        async function saveNewIp() {
+            const input = document.getElementById("newEspIp");
+            const statusEl = document.getElementById("modalStatus");
+            const saveBtn = document.getElementById("saveIpBtn");
+            const ip = input.value.trim();
+
+            if (!IPV4_REGEX.test(ip)) {
+                statusEl.textContent = "That doesn't look like a valid IP address.";
+                statusEl.className = "modal-status error";
+                return;
+            }
+
+            saveBtn.disabled = true;
+            statusEl.textContent = "Checking device…";
+            statusEl.className = "modal-status checking";
+
+            const reachable = await checkDeviceReachable(ip);
+
+            if (!reachable) {
+                saveBtn.disabled = false;
+                statusEl.textContent = `Couldn't reach a device at ${ip}.`;
+                statusEl.className = "modal-status error";
+                return;
+            }
+
+            localStorage.setItem(STORAGE_KEY, ip);
+            window.ESP_BASE_URL = `http://${ip}`;
+            document.getElementById("currentIpLabel").textContent = ip;
+
+            statusEl.textContent = "Saved.";
+            statusEl.className = "modal-status ok";
+            saveBtn.disabled = false;
+
+            document.dispatchEvent(new CustomEvent("wesense:ready", { detail: { baseUrl: window.ESP_BASE_URL } }));
+
+            setTimeout(closeDeviceSettings, 500);
+        }
+
+        document.getElementById("deviceModalOverlay").addEventListener("click", (e) => {
+            if (e.target.id === "deviceModalOverlay") closeDeviceSettings();
+        });
+
+        // ---- Theme ----
+        const THEMES = {
+            dark: {
+                label: "Dark", text: "#ffffff", muted: "#cccccc", axisMuted: "#bbbbbb",
+                grid: "rgba(255,255,255,0.06)", chartTemp: "#FF9800", chartHum: "#7CB342",
+                logoFilter: "invert(100%)", knobIcon: "./public/icons/sleep-mode.png"
+            },
+            light: {
+                label: "Light", text: "#1a1a1a", muted: "#4d4d4d", axisMuted: "#5a5a5a",
+                grid: "rgba(0,0,0,0.07)", chartTemp: "#e07f00", chartHum: "#5a9b2e",
+                logoFilter: "invert(0%)", knobIcon: "./public/icons/light-mode.png"
+            }
+        };
+
+        let currentTheme = "dark";
+
+        // ---- Controllers ----
+        const controllers = [
+            { id: "light", name: "Light", icon: "./public/icons/led.png" },
+            { id: "fan", name: "Fan", icon: "./public/icons/fan.png" },
+            { id: "door", name: "Door", icon: "./public/icons/door.png" },
+            { id: "heater", name: "Heater", icon: "./public/icons/heater.png" }
+        ];
+
+        const controllerState = {};
+
+        function buildControllerList() {
+            const list = document.getElementById("controllerList");
+            controllers.forEach(c => controllerState[c.id] = false);
+
+            list.innerHTML = controllers.map(c => `
+                <div class="controller-item is-off" id="item-${c.id}"
+                     onclick="handleToggle('${c.id}')"
+                     onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();handleToggle('${c.id}');}"
+                     role="button" tabindex="0">
+                    <div class="c-icon"><img src="${c.icon}" alt="${c.name}"></div>
+                    <div class="controller-info">
+                        <div class="c-name">${c.name}</div>
+                        <div class="c-state" id="state-${c.id}">OFF</div>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        async function handleToggle(id) {
+            const itemEl = document.getElementById(`item-${id}`);
+            if (!itemEl || itemEl.classList.contains("is-pending")) return;
+
+            const turnOn = !controllerState[id];
+            itemEl.classList.add("is-pending");
+            try {
+                await fetch(apiUrl(`/${id}/${turnOn ? "on" : "off"}`));
+                setControllerState(id, turnOn);
+            } catch (err) {
+                console.log(err);
+            } finally {
+                itemEl.classList.remove("is-pending");
+            }
+        }
+
+        function setControllerState(id, isOn) {
+            const itemEl = document.getElementById(`item-${id}`);
+            const stateEl = document.getElementById(`state-${id}`);
+            if (!itemEl || !stateEl) return;
+
+            controllerState[id] = isOn;
+            itemEl.classList.toggle("is-on", isOn);
+            itemEl.classList.toggle("is-off", !isOn);
+            stateEl.textContent = isOn ? "ON" : "OFF";
+        }
+
+        // FIX: this used to hardcode fetch('/status'), ignoring `id`
+        // entirely and hitting a route that doesn't exist. Now it fetches
+        // each device's own status endpoint through apiUrl(), matching
+        // the /{id}/status routes the ESP8266 actually registers.
+        async function loadControllerStatus(id) {
+            try {
+                const res = await fetch(apiUrl(`/${id}/status`));
+                const txt = (await res.text()).trim().toUpperCase();
+                setControllerState(id, txt === "ON");
+            } catch (err) {
+                console.log(err);
+            }
+        }
+
+        function refreshAllControllers() {
+            controllers.forEach(c => loadControllerStatus(c.id));
+        }
+
+        // ---- Chart setup ----
+        const labels = [];
+        const temperatures = [];
+        const humidities = [];
+
+        const ctx = document.getElementById("tempChart").getContext("2d");
+        const initial = THEMES[currentTheme];
+
+        const tempChart = new Chart(ctx, {
+            type: "line",
+            data: {
+                labels: labels,
+                datasets: [
+                    { label: "Humidity Sensor", data: humidities, borderColor: initial.chartHum, backgroundColor: initial.chartHum, borderWidth: 2, pointRadius: 1, pointHoverRadius: 4, fill: false, tension: 0.2 },
+                    { label: "Temperature Sensor", data: temperatures, borderColor: initial.chartTemp, backgroundColor: initial.chartTemp, borderWidth: 2, pointRadius: 1, pointHoverRadius: 4, fill: false, tension: 0.2 }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: false,
+                interaction: { mode: "index", intersect: false },
+                devicePixelRatio: window.devicePixelRatio,
+                plugins: {
+                    title: { display: true, color: initial.text, font: { size: 18, weight: "bold" } },
+                    legend: { position: "bottom", labels: { color: initial.muted, boxWidth: 30, boxHeight: 10, padding: 20 } }
+                },
+                layout: { padding: 15 },
+                scales: {
+                    x: {
+                        title: { display: true, text: "Time", color: initial.text, font: { size: 14, weight: "bold" } },
+                        ticks: { color: initial.axisMuted, maxRotation: 45, minRotation: 45, autoSkip: true, maxTicksLimit: 12 },
+                        grid: { color: initial.grid }
+                    },
+                    y: {
+                        min: 0, max: 100,
+                        ticks: { stepSize: 10, color: initial.muted },
+                        title: { display: true, text: "Value", color: initial.text, font: { size: 14, weight: "bold" } },
+                        grid: { color: initial.grid }
+                    }
+                }
+            }
+        });
+
+        function applyTheme(theme) {
+            const t = THEMES[theme];
+            if (!t) return;
+
+            currentTheme = theme;
+            document.documentElement.setAttribute("data-theme", theme);
+
+           
+            document.getElementById("themeKnob").src = t.knobIcon;
+            document.getElementById("brand-logo").style.filter = t.logoFilter;
+            document.getElementById("settingsBtn").style.filter = t.logoFilter;
+
+            tempChart.options.plugins.title.color = t.text;
+            tempChart.options.plugins.legend.labels.color = t.muted;
+            tempChart.options.scales.x.title.color = t.text;
+            tempChart.options.scales.x.ticks.color = t.axisMuted;
+            tempChart.options.scales.x.grid.color = t.grid;
+            tempChart.options.scales.y.title.color = t.text;
+            tempChart.options.scales.y.ticks.color = t.muted;
+            tempChart.options.scales.y.grid.color = t.grid;
+            tempChart.data.datasets[0].borderColor = t.chartHum;
+            tempChart.data.datasets[0].backgroundColor = t.chartHum;
+            tempChart.data.datasets[1].borderColor = t.chartTemp;
+            tempChart.data.datasets[1].backgroundColor = t.chartTemp;
+
+            tempChart.update();
+        }
+
+        function toggleTheme() {
+            applyTheme(currentTheme === "dark" ? "light" : "dark");
+        }
+
+        function isMobileViewport() {
+            return window.innerWidth <= 640;
+        }
+
+        function applyResponsiveChartOptions() {
+            const mobile = isMobileViewport();
+
+            tempChart.options.plugins.title.font.size = mobile ? 13 : 18;
+            tempChart.options.plugins.legend.labels.boxWidth = mobile ? 14 : 30;
+            tempChart.options.plugins.legend.labels.boxHeight = mobile ? 8 : 10;
+            tempChart.options.plugins.legend.labels.padding = mobile ? 10 : 20;
+            tempChart.options.plugins.legend.labels.font = { size: mobile ? 10 : 12 };
+
+            tempChart.options.scales.x.title.display = !mobile;
+            tempChart.options.scales.x.ticks.maxRotation = mobile ? 0 : 45;
+            tempChart.options.scales.x.ticks.minRotation = mobile ? 0 : 45;
+            tempChart.options.scales.x.ticks.maxTicksLimit = mobile ? 4 : 12;
+            tempChart.options.scales.x.ticks.font = { size: mobile ? 9 : 11 };
+
+            tempChart.options.scales.y.title.display = !mobile;
+            tempChart.options.scales.y.ticks.maxTicksLimit = mobile ? 5 : 11;
+            tempChart.options.scales.y.ticks.font = { size: mobile ? 9 : 11 };
+
+            tempChart.options.layout.padding = mobile ? 6 : 15;
+
+            tempChart.resize();
+            tempChart.update();
+        }
+
+        let resizeTimer;
+        window.addEventListener("resize", () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(applyResponsiveChartOptions, 150);
+        });
+        window.addEventListener("orientationchange", () => {
+            setTimeout(applyResponsiveChartOptions, 250);
+        });
+
+        function addReading(temp, hum) {
+            const now = new Date();
+            const time = now.getHours().toString().padStart(2, '0') + ":" +
+                now.getMinutes().toString().padStart(2, '0') + ":" +
+                now.getSeconds().toString().padStart(2, '0');
+
+            labels.push(time);
+            temperatures.push(temp);
+            humidities.push(hum);
+
+            if (labels.length > 30) {
+                labels.shift();
+                temperatures.shift();
+                humidities.shift();
+            }
+
+            tempChart.update();
+        }
+
+        function updateTempGauge(value) {
+            const radius = 80;
+            const circumference = 2 * Math.PI * radius;
+            const progress = Math.min(Math.max(value, 0), 50) / 50;
+            const arcLength = circumference * 0.75;
+            const offset = circumference - progress * arcLength;
+
+            const circle = document.getElementById("tempProgress");
+            circle.style.strokeDasharray = `${arcLength} ${circumference}`;
+            circle.style.strokeDashoffset = offset;
+        }
+
+        function updateHumGauge(value) {
+            const radius = 80;
+            const circumference = 2 * Math.PI * radius;
+            const progress = Math.min(Math.max(value, 0), 100) / 100;
+            const arcLength = circumference * 0.75;
+            const offset = circumference - progress * arcLength;
+
+            const circle = document.getElementById("humProgress");
+            circle.style.strokeDasharray = `${arcLength} ${circumference}`;
+            circle.style.strokeDashoffset = offset;
+        }
+
+        async function refresh() {
+            try {
+                refreshAllControllers();
+
+                const [tempRes, humRes] = await Promise.all([
+                    fetch(apiUrl("/temperature")),
+                    fetch(apiUrl("/humidity"))
+                ]);
+
+                const temp = parseFloat(await tempRes.text());
+                const hum = parseFloat(await humRes.text());
+
+                if (!isNaN(temp)) {
+                    document.getElementById("temp").textContent = temp.toFixed(1);
+                    updateTempGauge(temp);
+                }
+
+                if (!isNaN(hum)) {
+                    document.getElementById("hum").textContent = hum.toFixed(1);
+                    updateHumGauge(hum);
+                }
+
+                if (!isNaN(temp) && !isNaN(hum)) {
+                    addReading(temp, hum);
+                }
+            } catch (err) {
+                console.log(err);
+            }
+        }
+
+        buildControllerList();
+        applyResponsiveChartOptions();
+
+        waitForBaseUrl().then(() => {
+            refresh();
+            setInterval(refresh, 2000);
+        });
+    </script>
+
+</body>
+</html>
