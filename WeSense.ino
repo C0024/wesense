@@ -99,99 +99,269 @@ void clearWifiConfig() {
 const char SETUP_PAGE_HEAD[] PROGMEM = R"HTML(
 <!DOCTYPE html>
 <html>
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WeSense — Wi-Fi Setup</title>
-<style>
-  body { font-family: Arial, sans-serif; background:#0d0d0d; color:#fff;
-         display:flex; justify-content:center; padding:40px 16px; }
-  .card { background:#141414; border:1px solid #2a2a2a; border-radius:16px;
-          padding:26px; width:100%; max-width:380px; }
-  h1 { font-size:20px; margin-bottom:4px; }
-  p.sub { color:#9b9b9b; font-size:13px; margin-bottom:20px; }
-  label { display:block; font-size:13px; color:#cfcfcf; margin:14px 0 6px; }
-  input[type=text], input[type=password] {
-    width:100%; padding:10px 12px; border-radius:10px; border:1px solid #333;
-    background:#0d0d0d; color:#fff; font-size:14px;
-  }
-  .row { display:flex; align-items:center; gap:8px; margin-top:16px; }
-  .row input { width:auto; }
-  #staticFields { display:none; margin-top:6px; }
-  button { width:100%; margin-top:22px; padding:12px; border:none; border-radius:10px;
-           background:#41C8FF; color:#00131b; font-weight:700; font-size:15px; cursor:pointer; }
-  button:active { opacity:.85; }
-  .hint { font-size:11.5px; color:#7a7a7a; margin-top:14px; line-height:1.5; }
-  .device-info { margin-top:18px; padding:12px 14px; border:1px solid #2a2a2a; border-radius:10px;
-                 background:#0d0d0d; font-size:12px; color:#cfcfcf; line-height:1.7; }
-  .device-info b { color:#fff; font-weight:600; }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WeSense — Wi-Fi Setup</title>
+    <style>
+
+
+ :root {
+        --bg: #0d0d0d;
+        --card: #141414;
+        --border: #2a2a2a;
+        --text: #ffffff;
+        --muted: #9b9b9b;
+        --accent: #41C8FF;
+        --accent-ink: #00131b;
+        --danger: #ff6b6b;
+        --ok: #5cd68a;
+        --btn-bg: #141414;
+        --btn-border: #333333;
+         --btn-hover-bg: #202020;
+            --btn-hover-border: #555555;
+    }
+
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #0d0d0d;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            padding: 40px 16px;
+        }
+
+
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        
+    .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 22px;
+    }
+
+     .brand-logo {
+            width: 22px;
+            height: 22px;
+            filter: invert(100%);
+            transition: filter .3s ease;
+        }
+
+    .brand-mark {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        border-radius: 12px;
+        border: 1px solid var(--btn-border);
+        background: var(--btn-bg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+    }
+
+    .brand-text h1 {
+        margin: 0;
+        font-size: 19px;
+        letter-spacing: 0.2px;
+    }
+
+    .brand-text span {
+        font-size: 12px;
+        color: var(--muted);
+    }
+
+        .card {
+            background: #141414;
+            border: 1px solid #2a2a2a;
+            border-radius: 16px;
+            padding: 26px;
+            width: 100%;
+            max-width: 380px;
+        }
+
+        h1 {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        p.sub {
+            color: #9b9b9b;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            color: #cfcfcf;
+            margin: 14px 0 6px;
+        }
+
+        input[type=text],
+        input[type=password] {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid #333;
+            background: #0d0d0d;
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .row input {
+            width: auto;
+        }
+
+        #staticFields {
+            display: none;
+            margin-top: 6px;
+        }
+button {
+        width: 100%;
+        margin-top: 20px;
+        padding: 12px;
+        border: 1px solid var(--btn-border);
+        border-radius: 10px;
+        background: var(--btn-bg);
+        color: white;
+        font-weight: 700;
+        font-size: 15px;
+        cursor: pointer;
+    }
+
+    button:hover {
+          border: 1px solid var(--btn-hover-border);
+      
+        background: var(--btn-hover-bg);
+    }
+
+    button:active { opacity: 0.85; }
+
+    button:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+    }
+        .hint {
+            font-size: 11.5px;
+            color: #7a7a7a;
+            margin-top: 14px;
+            line-height: 1.5;
+        }
+
+        .device-info {
+            margin-top: 18px;
+            padding: 12px 14px;
+            border: 1px solid #2a2a2a;
+            border-radius: 10px;
+            background: #0d0d0d;
+            font-size: 12px;
+            color: #cfcfcf;
+            line-height: 1.7;
+        }
+
+        .device-info b {
+            color: #fff;
+            font-weight: 600;
+        }
+    </style>
 </head>
+
 <body>
-  <div class="card">
-    <h1>WeSense Wi-Fi Setup</h1>
-    <p class="sub">Connect this ESP8266 to your router.</p>
+    <div class="card">
+         <div class="brand">
+            <div class="brand-mark">
+                <img class="brand-logo" src="public/icons/temperature-control.png" alt="" srcset="">
+            </div>
+            <div class="brand-text">
+                <h1>WeSense</h1>
+                <span>Connect to your device</span>
+            </div>
+        </div>
+        <p class="sub">Connect this ESP8266 to your router.</p>
 
-    <div class="device-info" id="deviceInfo">Loading device info&hellip;</div>
+        <div class="device-info" id="deviceInfo">Loading device info&hellip;</div>
 
-    <form action="/save" method="POST">
-      <label for="ssid">Router SSID</label>
-      <input type="text" id="ssid" name="ssid" required maxlength="31" placeholder="Your Wi-Fi name">
+        <form action="/save" method="POST">
+            <label for="ssid">Router SSID</label>
+            <input type="text" id="ssid" name="ssid" required maxlength="31" placeholder="Your Wi-Fi name">
 
-      <label for="password">Router Password</label>
-      <input type="password" id="password" name="password" maxlength="63" placeholder="Your Wi-Fi password">
+            <label for="password">Router Password</label>
+            <input type="password" id="password" name="password" maxlength="63" placeholder="Your Wi-Fi password">
 
-      <div class="row">
-        <input type="checkbox" id="staticip" name="staticip" onclick="toggleStatic()">
-        <label style="margin:0;" for="staticip">Use a static IP (optional)</label>
-      </div>
+            <div class="row">
+                <input type="checkbox" id="staticip" name="staticip" onclick="toggleStatic()">
+                <label style="margin:0;" for="staticip">Use a static IP (optional)</label>
+            </div>
 
-      <div id="staticFields">
-        <label for="ip">Device IP</label>
-        <input type="text" id="ip" name="ip" placeholder="192.168.1.50">
-        <label for="gateway">Gateway</label>
-        <input type="text" id="gateway" name="gateway" placeholder="192.168.1.1">
-        <label for="subnet">Subnet Mask</label>
-        <input type="text" id="subnet" name="subnet" placeholder="255.255.255.0">
-      </div>
+            <div id="staticFields">
+                <label for="ip">Device IP</label>
+                <input type="text" id="ip" name="ip" placeholder="192.168.1.50">
+                <label for="gateway">Gateway</label>
+                <input type="text" id="gateway" name="gateway" placeholder="192.168.1.1">
+                <label for="subnet">Subnet Mask</label>
+                <input type="text" id="subnet" name="subnet" placeholder="255.255.255.0">
+            </div>
 
-      <button type="submit">Save &amp; Connect</button>
-    </form>
-    <p class="hint">The board will reboot and try to join that network.
-    If it can't connect within 15s, it falls back to this setup page
-    (network: )HTML";
+            <button type="submit">Save &amp; Connect</button>
+        </form>
+        <p class="hint">The board will reboot and try to join that network.
+            If it can't connect within 15s, it falls back to this setup page
+            (network: )HTML";
 
-const char SETUP_PAGE_TAIL[] PROGMEM = R"HTML(). </p>
-  </div>
-  <script>
-    function toggleStatic() {
-      document.getElementById('staticFields').style.display =
-        document.getElementById('staticip').checked ? 'block' : 'none';
-    }
+            const char SETUP_PAGE_TAIL[] PROGMEM = R"HTML(). </p>
+    </div>
+    <script>
+        function toggleStatic() {
+            document.getElementById('staticFields').style.display =
+                document.getElementById('staticip').checked ? 'block' : 'none';
+        }
 
-    // Shows the same info you'd otherwise only see on Serial Monitor —
-    // handy when you're setting this up from a phone with no serial
-    // access at all.
-    async function loadDeviceInfo() {
-      try {
-        const res = await fetch('/info');
-        const d = await res.json();
-        document.getElementById('deviceInfo').innerHTML =
-          `Network: <b>${d.ssid}</b><br>` +
-          `Device IP: <b>${d.ip}</b><br>` +
-          `MAC address: <b>${d.mac}</b><br>` +
-          `Chip ID: <b>${d.chipId}</b>`;
-      } catch (err) {
-        document.getElementById('deviceInfo').textContent = "Couldn't load device info.";
-      }
-    }
-    loadDeviceInfo();
-  </script>
+        // Shows the same info you'd otherwise only see on Serial Monitor —
+        // handy when you're setting this up from a phone with no serial
+        // access at all.
+        async function loadDeviceInfo() {
+            try {
+                const res = await fetch('/info');
+                const d = await res.json();
+                document.getElementById('deviceInfo').innerHTML =
+                    `Network: <b>${d.ssid}</b><br>` +
+                    `Device IP: <b>${d.ip}</b><br>` +
+                    `MAC address: <b>${d.mac}</b><br>` +
+                    `Chip ID: <b>${d.chipId}</b>`;
+            } catch (err) {
+                document.getElementById('deviceInfo').textContent = "Couldn't load device info.";
+            }
+        }
+        loadDeviceInfo();
+    </script>
 </body>
+
 </html>
 )HTML";
 
 void handleSetupRoot() {
+
+
+
   String page;
   page.reserve(3200);
   page += FPSTR(SETUP_PAGE_HEAD);
@@ -351,6 +521,7 @@ void handleNotFound() {
   }
 
   if (fsReady && streamFileIfExists(server.uri())) return;
+ 
 
   sendCorsHeaders();
   server.send(404, "text/plain", "Not found");
@@ -431,6 +602,8 @@ void startSetupAP() {
   server.on("/", HTTP_GET, handleSetupRoot);
   server.on("/save", HTTP_POST, handleSave);
   server.on("/info", HTTP_GET, handleInfo);
+  server.onNotFound(handleNotFound);
+  
   server.begin();
 }
 

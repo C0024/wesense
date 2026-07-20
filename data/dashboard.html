@@ -170,8 +170,8 @@
             width: 34px;
             height: 34px;
             border-radius: 50%;
-            background: var(--card-bg);
-            border: 1px solid var(--card-border);
+            /* background: var(--card-bg);
+            border: 1px solid var(--card-border); */
             display: flex;
             align-items: center;
             justify-content: center;
@@ -300,7 +300,7 @@
             box-shadow: 0 3px 10px color-mix(in srgb, var(--on-color) 18%, transparent);
         }
 
-        .controller-item:hover { transform: translateY(-1px); }
+        /* .controller-item:hover { transform: translateY(-1px); } */
         .controller-item:active { transform: scale(.97); }
 
         .controller-item.is-pending {
@@ -507,7 +507,7 @@
             cursor: pointer;
         }
 
-        .modal-actions .primary { background: var(--hum-color); color: #00131b; }
+        .modal-actions .primary { background: var(--btn-bg); color: white; }
 
         .modal-actions .secondary {
             background: transparent;
@@ -584,7 +584,9 @@
             </div>
 
             <div class="brandbar-actions">
-                <button class="icon img" id="settingsBtn" onclick="openDeviceSettings()" aria-label="Device settings" title="Device settings"><img src="./public/icons/setting.png" alt=""></button>
+                <button class="icon" id="settingsBtn" onclick="openDeviceSettings()" aria-label="Device settings" title="Device settings">
+                    <img src="./public/icons/setting.png" alt="">
+                </button>
 
                 <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()"
                     aria-label="Toggle light and dark mode">
@@ -960,7 +962,8 @@
            
             document.getElementById("themeKnob").src = t.knobIcon;
             document.getElementById("brand-logo").style.filter = t.logoFilter;
-            document.getElementById("settingsBtn").style.filter = t.logoFilter;
+            
+           
 
             tempChart.options.plugins.title.color = t.text;
             tempChart.options.plugins.legend.labels.color = t.muted;

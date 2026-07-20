@@ -17,6 +17,10 @@
         --accent-ink: #00131b;
         --danger: #ff6b6b;
         --ok: #5cd68a;
+        --btn-bg: #141414;
+        --btn-border: #333333;
+         --btn-hover-bg: #202020;
+            --btn-hover-border: #555555;
     }
 
     * { box-sizing: border-box; }
@@ -49,11 +53,20 @@
         margin-bottom: 22px;
     }
 
+     .brand-logo {
+            width: 22px;
+            height: 22px;
+            filter: invert(100%);
+            transition: filter .3s ease;
+        }
+
     .brand-mark {
         width: 42px;
         height: 42px;
         border-radius: 12px;
-        background: rgba(65, 200, 255, 0.12);
+        border-radius: 12px;
+        border: 1px solid var(--btn-border);
+        background: var(--btn-bg);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -110,13 +123,19 @@
         width: 100%;
         margin-top: 20px;
         padding: 12px;
-        border: none;
+        border: 1px solid var(--btn-border);
         border-radius: 10px;
-        background: var(--accent);
-        color: var(--accent-ink);
+        background: var(--btn-bg);
+        color: white;
         font-weight: 700;
         font-size: 15px;
         cursor: pointer;
+    }
+
+    button:hover {
+          border: 1px solid var(--btn-hover-border);
+      
+        background: var(--btn-hover-bg);
     }
 
     button:active { opacity: 0.85; }
@@ -179,7 +198,9 @@
 
     <div class="card">
         <div class="brand">
-            <div class="brand-mark">📡</div>
+            <div class="brand-mark">
+                <img class="brand-logo" src="./public/icons/temperature-control.png" alt="" srcset="">
+            </div>
             <div class="brand-text">
                 <h1>WeSense</h1>
                 <span>Connect to your device</span>
@@ -306,7 +327,9 @@
         // Not self-hosted (opened as a local file, or hosted elsewhere) —
         // fall back to whatever IP was saved last time, tried silently.
         const savedIp = localStorage.getItem(STORAGE_KEY);
+        console.log(savedIp);
         if (!savedIp) return;
+
 
         ipInput.value = savedIp;
         setStatus("checking", `Reconnecting to ${savedIp}&hellip;`);
